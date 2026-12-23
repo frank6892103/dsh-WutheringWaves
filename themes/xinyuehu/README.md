@@ -42,7 +42,7 @@ npm install https://github.com/frank6892103/dsh-WutheringWaves/releases/download
 本地 `.tgz`（下载 Release 或执行 `pnpm run themes:release`）：
 
 ```powershell
-dsh plugin --profile web add ./dsh-external-dsh-client-ui-skin-wuthering-xinyuehu-0.3.1.tgz
+dsh plugin --profile web add ./dsh-external-dsh-client-ui-skin-wuthering-xinyuehu-0.3.2.tgz
 dsh --profile web --dump-config
 dsh web
 ```

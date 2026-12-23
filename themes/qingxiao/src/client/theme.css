@@ -487,6 +487,7 @@ body[data-ds-dark-theme] .qingxiao-theme__character {
   position: fixed;
   z-index: 3;
   inset: 0;
+  clip-path: inset(var(--dsh-theme-safe-top, 96px) 0 0);
   overflow: hidden;
   pointer-events: none;
   -webkit-mask-image: linear-gradient(90deg, transparent 0 55%, rgba(0, 0, 0, .18) 64%, #000 76%);
@@ -569,7 +570,7 @@ body[data-ds-dark-theme] .qingxiao-theme__seal { opacity: .46; filter: saturate(
   position: fixed;
   z-index: 1;
   left: calc(242px + clamp(28px, 3vw, 54px));
-  top: clamp(74px, 9vh, 112px);
+  top: var(--dsh-theme-safe-top, 96px);
   display: grid;
   width: 260px;
   color: #204f5b;
@@ -583,11 +584,11 @@ body[data-ds-dark-theme] .qingxiao-theme__brand { color: #d8f3ee; filter: drop-s
 .qingxiao-theme__brand small { color: color-mix(in srgb, currentColor 72%, transparent); font: 500 11px/1.5 "STFangsong", "FangSong", serif; letter-spacing: .18em; }
 
 .qingxiao-theme__hud {
+  top: var(--dsh-theme-safe-top, 96px);
+  right: 24px;
+  display: var(--dsh-theme-status-display, flex);
   position: fixed;
   z-index: 6;
-  right: 148px;
-  top: 7px;
-  display: flex;
   align-items: center;
   gap: 9px;
   width: clamp(246px, 24vw, 286px);
@@ -697,7 +698,7 @@ body[data-ds-dark-theme] .qingxiao-theme__hud {
 /* The theme switcher is the lower HUD. It clears the composer and keeps its panel viewport-safe. */
 body[data-dsh-skin-qingxiao] .dsh-theme-hub {
   right: 18px;
-  bottom: 146px;
+  --dsh-hub-bottom: 146px;
 }
 
 body[data-dsh-skin-qingxiao] .dsh-theme-hub__trigger {
@@ -772,12 +773,7 @@ body[data-dsh-skin-qingxiao] .dsh-theme-hub__trigger[aria-expanded='true'] {
 }
 
 body[data-dsh-skin-qingxiao] .dsh-theme-hub__panel {
-  position: fixed;
-  top: 12px;
-  right: 18px;
-  bottom: auto;
-  left: auto;
-  max-height: min(626px, calc(100vh - 230px));
+  border-color: rgba(126, 239, 235, .42);
 }
 
 html[data-dsh-wuthering-performance='full'] body[data-dsh-skin-qingxiao]:has(#root [role='dialog']) .qingxiao-theme__portrait-frame,
@@ -880,18 +876,16 @@ html[data-dsh-wuthering-performance='full'] body[data-dsh-skin-qingxiao] .dsh-th
 
 /* Wide DSH layouts use the same 24px right rail as Aemeath's paired HUDs. */
 @media (min-width: 1500px) {
-  .qingxiao-theme__hud { top: 82px; right: 24px; }
-  body[data-dsh-skin-qingxiao] .dsh-theme-hub { right: 24px; bottom: 22px; }
+  body[data-dsh-skin-qingxiao] .dsh-theme-hub { right: 24px; --dsh-hub-bottom: 22px; }
 }
 
 @media (max-width: 900px) {
   .qingxiao-theme__portrait-frame { right: -8vw; width: 72vw; opacity: .96; }
   .qingxiao-theme__moon-gate { right: -5vw; width: 72vw; }
-  .qingxiao-theme__brand { left: 74px; top: 66px; transform: scale(.78); transform-origin: left top; }
-  .qingxiao-theme__hud { right: 132px; top: 7px; width: min(242px, calc(100vw - 350px)); }
+  .qingxiao-theme__brand { left: 74px; transform: scale(.78); transform-origin: left top; }
   .qingxiao-theme__seal { left: 5%; }
   .qingxiao-theme__foreground { -webkit-mask-image: linear-gradient(90deg, transparent 0 48%, #000 72%); mask-image: linear-gradient(90deg, transparent 0 48%, #000 72%); }
-  body[data-dsh-skin-qingxiao] .dsh-theme-hub { right: 14px; bottom: 142px; }
+  body[data-dsh-skin-qingxiao] .dsh-theme-hub { right: 14px; --dsh-hub-bottom: 142px; }
 }
 
 @media (max-width: 560px) {
@@ -903,12 +897,11 @@ html[data-dsh-wuthering-performance='full'] body[data-dsh-skin-qingxiao] .dsh-th
   .qingxiao-theme__moon-gate { right: -30vw; width: 112vw; }
   .qingxiao-theme__sword-field i:nth-child(n+5) { display: none; }
   .qingxiao-theme__foreground > i:nth-child(n+5) { display: none; }
-  body[data-dsh-skin-qingxiao] .dsh-theme-hub { right: 10px; bottom: 132px; }
+  body[data-dsh-skin-qingxiao] .dsh-theme-hub { right: 10px; --dsh-hub-bottom: 132px; }
   body[data-dsh-skin-qingxiao] .dsh-theme-hub__trigger { grid-template-columns: 1fr; width: 52px; min-width: 52px; height: 52px; padding: 0; border-radius: 4px 16px; }
   body[data-dsh-skin-qingxiao] .dsh-theme-hub__trigger::before { display: none; }
   body[data-dsh-skin-qingxiao] .dsh-theme-hub__trigger-mark { margin: auto; }
   body[data-dsh-skin-qingxiao] .dsh-theme-hub__trigger-label { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); clip-path: inset(50%); }
-  body[data-dsh-skin-qingxiao] .dsh-theme-hub__panel { top: 10px; right: 10px; max-height: calc(100vh - 20px); }
 }
 
 @media (prefers-reduced-motion: reduce) {

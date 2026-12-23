@@ -41,7 +41,7 @@ npm install https://github.com/frank6892103/dsh-WutheringWaves/releases/download
 发布者在仓库根目录执行 `pnpm run theme:aemeath:release` 或 `pnpm run themes:release` 后，也可本地安装：
 
 ```powershell
-dsh plugin --profile web add ./dsh-external-dsh-client-ui-skin-wuthering-aemeath-0.3.2.tgz
+dsh plugin --profile web add ./dsh-external-dsh-client-ui-skin-wuthering-aemeath-0.3.3.tgz
 dsh --profile web --dump-config
 dsh web
 ```

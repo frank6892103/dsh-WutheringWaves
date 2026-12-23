@@ -35,6 +35,7 @@
 
 ## 功能
 
+- **会话工具栏避让**：顶部留出 96px 和设备安全区，角色状态牌仅在至少 1500×640 的视口显示。拖动主题中心、恢复位置和展开面板时也会避开会话按钮。详见 [Spec 012](docs/spec012-会话工具栏避让.md)。
 - **可装可不启用**：安装后默认仍是官方外观，由主题中心按需挂载。
 - **多主题共存、互斥生效**：任意时刻只渲染一套皮肤；切换失败会回滚到上一套。
 - **按站点记住选择**：主题与性能档保存在当前 DSH 站点（`localStorage`，必要时回退 Cookie）。
@@ -46,14 +47,24 @@
 
 | 主题 | 版本 | 视觉意象 | 包名 |
 | --- | --- | --- | --- |
-| [鸣潮 · 爱弥斯](themes/aemeath) | 0.3.2 | 星海蓝、樱粉与暖金长航 | `@dsh-external/dsh-client-ui-skin-wuthering-aemeath` |
-| [鸣潮 · 坎特蕾拉](themes/cantarella) | 0.3.2 | 深海幻梦、水母与紫蓝潮汐 | `@dsh-external/dsh-client-ui-skin-wuthering-cantarella` |
-| [鸣潮 · 心月狐](themes/xinyuehu) | 0.3.1 | 玄方月苑、月门屏风与机关分形 | `@dsh-external/dsh-client-ui-skin-wuthering-xinyuehu` |
-| [鸣潮 · 清宵](themes/qingxiao) | 0.1.1 | 梦州云海、琴弦心剑与青玉冷光 | `@dsh-external/dsh-client-ui-skin-wuthering-qingxiao` |
-| [三体 · 章北海](themes/zhangbeihai) | 0.3.4 | 舰桥晨光、三恒星轨道与舰队航向 | `@dsh-external/dsh-client-ui-skin-threebody-zhangbeihai` |
-| [原神 · 若娜瓦](themes/ronova) | 0.2.3 | 赤月终焉、六翼神瞳与死生律令 | `@dsh-external/dsh-client-ui-skin-genshin-ronova` |
+| [鸣潮 · 爱弥斯](themes/aemeath) | 0.3.3 | 星海蓝、樱粉与暖金长航 | `@dsh-external/dsh-client-ui-skin-wuthering-aemeath` |
+| [鸣潮 · 坎特蕾拉](themes/cantarella) | 0.3.3 | 深海幻梦、水母与紫蓝潮汐 | `@dsh-external/dsh-client-ui-skin-wuthering-cantarella` |
+| [鸣潮 · 心月狐](themes/xinyuehu) | 0.3.2 | 玄方月苑、月门屏风与机关分形 | `@dsh-external/dsh-client-ui-skin-wuthering-xinyuehu` |
+| [鸣潮 · 清宵](themes/qingxiao) | 0.1.2 | 梦州云海、琴弦心剑与青玉冷光 | `@dsh-external/dsh-client-ui-skin-wuthering-qingxiao` |
+| [三体 · 章北海](themes/zhangbeihai) | 0.3.5 | 舰桥晨光、三恒星轨道与舰队航向 | `@dsh-external/dsh-client-ui-skin-threebody-zhangbeihai` |
+| [原神 · 若娜瓦](themes/ronova) | 0.3.3 | 赤月终焉、六翼神瞳与死生律令 | `@dsh-external/dsh-client-ui-skin-genshin-ronova` |
+
+## 从源码启动 Windows 版 DSH
+
+在仓库根目录双击 `start-web.cmd`。启动器优先使用全局 `dsh.cmd`，找不到时使用项目依赖。它会校验并刷新六个主题，启动仅本机可访问的 `127.0.0.1:3080`，并由 DSH 打开浏览器。请保留命令窗口。若浏览器没有自动打开，请在本机使用窗口里打印的完整登录网址，不要分享其中的令牌。
+
+启动器使用 DSH 数据目录下的 `profiles/wuthering-web`，每次启动时更新此专用配置。原有 `web` 配置和 `dsh web` 命令保持不变。首次使用可从右下角「主题中心」选择角色。修改主题源码后先运行 `pnpm run themes:build`，再重启启动器。
+
+如果 3080 已被占用，可先关闭旧的 DSH 窗口，或双击 `start-theme-preview.cmd` 使用独立的临时数据目录和空闲端口。
 
 ## 安装
+
+在仓库根目录用 PowerShell 执行 `.\scripts\update-dsh.ps1` 可联网升级项目及全局 DSH 至 `0.3.0-rc.5` 并安装六个本地主题。加 `-PackOnly` 仅构建、测试和打包。以下固定版本的 GitHub 下载链接对应先前发布的版本。
 
 需要已安装 DeepSeek Harness CLI，并使用 `web` profile。当前已在 `@deepseek-ai/dsh@0.2.2-rc.1` 上验证。主题包不发布到 npm；可安装产物在 [GitHub Releases](https://github.com/frank6892103/dsh-WutheringWaves/releases)，按集合版本号（如 `v0.6.0`）浏览。
 
@@ -89,27 +100,27 @@ npm install https://github.com/frank6892103/dsh-WutheringWaves/releases/download
 
 ### 从本地文件安装
 
-从 [Releases](https://github.com/frank6892103/dsh-WutheringWaves/releases) 下载 `.tgz`，或在克隆的仓库根目录执行 `pnpm run themes:release` 后，在该目录执行：
+以下命令使用当前源码的主题版本。在仓库根目录执行 `.\scripts\update-dsh.ps1 -PackOnly` 后进入 `release` 目录运行。使用 GitHub Release 时，请按实际下载的文件名替换版本号。
 
 ```powershell
-dsh plugin --profile web add ./dsh-external-dsh-client-ui-skin-wuthering-aemeath-0.3.2.tgz
-dsh plugin --profile web add ./dsh-external-dsh-client-ui-skin-wuthering-cantarella-0.3.2.tgz
-dsh plugin --profile web add ./dsh-external-dsh-client-ui-skin-wuthering-xinyuehu-0.3.1.tgz
-dsh plugin --profile web add ./dsh-external-dsh-client-ui-skin-wuthering-qingxiao-0.1.1.tgz
-dsh plugin --profile web add ./dsh-external-dsh-client-ui-skin-threebody-zhangbeihai-0.3.4.tgz
-dsh plugin --profile web add ./dsh-external-dsh-client-ui-skin-genshin-ronova-0.2.3.tgz
+dsh plugin --profile web add ./dsh-external-dsh-client-ui-skin-wuthering-aemeath-0.3.3.tgz
+dsh plugin --profile web add ./dsh-external-dsh-client-ui-skin-wuthering-cantarella-0.3.3.tgz
+dsh plugin --profile web add ./dsh-external-dsh-client-ui-skin-wuthering-xinyuehu-0.3.2.tgz
+dsh plugin --profile web add ./dsh-external-dsh-client-ui-skin-wuthering-qingxiao-0.1.2.tgz
+dsh plugin --profile web add ./dsh-external-dsh-client-ui-skin-threebody-zhangbeihai-0.3.5.tgz
+dsh plugin --profile web add ./dsh-external-dsh-client-ui-skin-genshin-ronova-0.3.3.tgz
 dsh --profile web --dump-config
 dsh web
 ```
 
 ```powershell
-pnpm add ./dsh-external-dsh-client-ui-skin-wuthering-aemeath-0.3.2.tgz
-npm install ./dsh-external-dsh-client-ui-skin-wuthering-aemeath-0.3.2.tgz
+pnpm add ./dsh-external-dsh-client-ui-skin-wuthering-aemeath-0.3.3.tgz
+npm install ./dsh-external-dsh-client-ui-skin-wuthering-aemeath-0.3.3.tgz
 ```
 
 不必一次装完；只装需要的主题即可。组合配置中应出现对应的 `ui-skin-*` 行。若 Web 服务已在运行，请先停止再启动。
 
-校验文件哈希：
+从 GitHub Release 下载时，请使用同一版本的校验文件核对哈希。
 
 ```powershell
 Get-Content .\THEME-SHA256SUMS.txt
@@ -220,3 +231,5 @@ dsh-WutheringWaves/
 - [spec008 · 章北海主题](docs/spec008-三体章北海主题.md)
 - [spec009 · 若娜瓦主题](docs/spec009-原神若娜瓦主题.md)
 - [spec010 · GitHub Release 发布](docs/spec010-GitHub的release发布.md)
+- [spec011 · 主题中心可拖动](docs/spec011-主题中心可拖动.md)
+- [spec012 · 会话工具栏避让](docs/spec012-会话工具栏避让.md)

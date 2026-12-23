@@ -18,7 +18,7 @@ const hostModule = await import(`${pathToFileURL(join(themeRoot, 'lib/index.js')
 
 const expectedPackage = '@dsh-external/dsh-client-ui-skin-genshin-ronova';
 assert.equal(packageJson.name, expectedPackage);
-assert.equal(packageJson.version, '0.2.3');
+assert.equal(packageJson.version, '0.3.3');
 assert.equal(packageJson.private, true);
 assert.equal(packageJson.license, 'MIT');
 assert.equal(packageJson.exports['./client'], './lib/client.js');
@@ -56,6 +56,10 @@ assert.match(bundle, /\[data-input-backdrop\][\s\S]*?color: #fff1eb !important/)
 for (const className of [
   'ronova-theme__eclipse',
   'ronova-theme__judgment-gate',
+  'ronova-theme__dialog-field',
+  'ronova-theme__dialog-ribbons',
+  'ronova-theme__dialog-ripples',
+  'ronova-theme__dialog-motes',
   'ronova-theme__portrait-stage',
   'ronova-theme__character-aura',
   'ronova-theme__decree-orbit',
@@ -136,17 +140,26 @@ assert.ok(darkBaseAlpha <= 0.3, `dark theme base layer must reveal the scene (re
 
 assert.match(themeRuntime, /scene\.style\.setProperty\('--ronova-sanctuary'/);
 assert.match(themeRuntime, /character\.src = RONOVA_ASSET_CHARACTER/);
-assert.match(themeRuntime, /portraitStage\.append\(aura, decreeOrbit, character, deathMark, eyeSigils, soulThreads\)/);
+assert.match(themeRuntime, /portraitStage\.append\(aura, decreeOrbit, character, deathMark\)/);
 assert.match(themeRuntime, /scene\.append\(portraitStage\)/);
 assert.doesNotMatch(themeRuntime, /body\.append\(poster/);
 assert.match(themeCss, /body\[data-dsh-skin-ronova\]\[data-ds-dark-theme\]/);
 assert.match(themeCss, /ronova-theme__eclipse/);
 assert.match(themeCss, /ronova-theme__judgment-gate/);
 assert.match(themeCss, /@keyframes ronova-character-breathe/);
+assert.match(themeCss, /@keyframes ronova-dialog-surface/);
+assert.match(themeCss, /@keyframes ronova-dialog-ribbon/);
+assert.match(themeCss, /@keyframes ronova-dialog-ripple/);
+assert.match(themeCss, /@keyframes ronova-dialog-mote/);
+assert.match(themeCss, /@keyframes ronova-verdict-sweep/);
+assert.match(themeCss, /@keyframes ronova-verdict-scan/);
+assert.match(themeCss, /@keyframes ronova-scene-scan/);
 assert.match(themeCss, /@keyframes ronova-aura-pulse/);
 assert.match(themeCss, /@keyframes ronova-death-mark/);
 assert.match(themeCss, /@keyframes ronova-sigil/);
 assert.match(themeCss, /@keyframes ronova-soul-rise/);
+assert.doesNotMatch(themeCss, /var\(--[^)]*\)\s*%\s*\d/, 'CSS calculations must not use the unsupported % modulo operator');
+assert.match(themeCss, /ronova-theme__soul-motes > i \{ animation: ronova-soul-rise var\(--mote-duration\)/);
 assert.match(themeCss, /@keyframes ronova-rift/);
 assert.match(themeCss, /@keyframes ronova-hud-scan/);
 assert.match(themeCss, /prefers-reduced-motion: reduce/);
@@ -157,12 +170,23 @@ assert.match(themeCss, /\[data-composer-card\]/);
 assert.match(themeCss, /aria-label='Send message'/);
 assert.match(themeCss, /contain: strict/);
 assert.match(themeCss, /animation: none !important/);
-assert.match(themeRuntime, /fullEffects \? 7 : 3/);
-assert.match(themeRuntime, /fullEffects \? 14 : 5/);
+assert.match(themeRuntime, /fullEffects \? 5 : 1/);
+assert.match(themeRuntime, /fullEffects \? 2 : 0/);
+assert.match(themeRuntime, /fullEffects \? 5 : 2/);
+assert.match(themeRuntime, /if \(fullEffects\) \{[\s\S]*ronova-theme__dialog-field/);
+assert.match(themeRuntime, /appendIndexedChildren\(dialogRibbons, 5/);
+assert.match(themeRuntime, /appendIndexedChildren\(dialogRipples, 4/);
+assert.match(themeRuntime, /appendIndexedChildren\(dialogMotes, 18/);
+assert.match(themeRuntime, /appendIndexedChildren\(foreground, 7/);
+assert.match(themeRuntime, /if \(fullEffects\) \{[\s\S]*ronova-theme__eye-sigils/);
+assert.match(themeRuntime, /if \(fullEffects\) \{[\s\S]*ronova-theme__soul-threads/);
+assert.match(themeRuntime, /if \(fullEffects\) \{[\s\S]*ronova-theme__plume-field/);
 assert.match(themeRuntime, /if \(fullEffects\) \{[\s\S]*ronova-theme__soul-motes/);
 assert.match(themeRuntime, /if \(fullEffects\) \{[\s\S]*ronova-theme__edict-lattice/);
 assert.match(themeRuntime, /if \(fullEffects\) \{[\s\S]*ronova-theme__foreground/);
 assert.match(themeRuntime, /fullEffects \? 'EDICT ARRAY \/\/ FULL' : 'EDICT ARRAY \/\/ STILL'/);
+assert.match(themeCss, /data-dsh-wuthering-performance='economy'[\s\S]*?\.ronova-theme__character[\s\S]*?filter: none !important/);
+assert.match(themeCss, /data-dsh-wuthering-performance='full'[\s\S]*?\[class\*='scrollBody'\][\s\S]*?ronova-dialog-surface/);
 for (const selector of themeCss.match(/[^{}]*:has\([^{}]+/g) ?? []) {
   assert.match(selector, /data-dsh-wuthering-performance='full'/, `economy mode must skip relational selector: ${selector.trim()}`);
 }

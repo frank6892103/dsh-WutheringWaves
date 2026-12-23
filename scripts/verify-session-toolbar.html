@@ -1,0 +1,119 @@
+<!doctype html>
+<html lang="zh-CN">
+<meta charset="utf-8">
+<title>DSH 会话工具栏布局回归</title>
+<style>
+  body { font: 15px/1.6 system-ui; margin: 20px; color: #204059; }
+  iframe { border: 1px solid #b5c8d3; }
+  output { display: block; margin-bottom: 12px; }
+</style>
+<h1>会话工具栏布局回归</h1>
+<output>加载本地主题中…</output>
+<iframe title="模拟长标题和会话操作" width="1366" height="768"></iframe>
+<script>
+const frame = document.querySelector('iframe');
+const output = document.querySelector('output');
+const themes = {
+  'wuthering-aemeath': 'hud-top',
+  'wuthering-cantarella': 'hud-signal',
+  'wuthering-xinyuehu': 'hud--top',
+  'wuthering-qingxiao': 'hud',
+  'threebody-zhangbeihai': 'trisolaris',
+  'genshin-ronova': 'hud',
+};
+const sizes = [[390,844],[844,390],[1024,600],[1366,768],[1499,900],[1500,639],[1500,640],[1920,1080]];
+async function checkLayout() {
+  const win = frame.contentWindow;
+  const doc = frame.contentDocument;
+  // Keep the fixture separate from the user's saved theme choice.
+  Object.defineProperty(win, 'localStorage', {value: {getItem: () => null, setItem: () => {}}});
+  Object.defineProperty(doc, 'cookie', {value: '', writable: true});
+  doc.body.innerHTML = `<style>
+    body { margin: 0; }
+    .dsh-theme-hub__panel { animation: none !important; }
+    header { display:flex; align-items:center; height:76px; padding:0 16px; gap:8px; background:#eef4fb; }
+    header strong { flex:1; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+    header button { flex:none; width:32px; height:32px; }
+  </style><div id="root"><header><strong>${'会话长标题 · '.repeat(35)}</strong>
+    ${['＋','↗','⌕','⋯','×'].map(icon=>'<button>'+icon+'</button>').join('')}
+  </header></div>`;
+  win.__ModuleLoader__ = {load: ({factory}) => factory().apply({effect: mount => mount()})};
+  for (const id of Object.keys(themes)) {
+    const script = doc.createElement('script');
+    script.src = new URL('../themes/' + id.split('-').pop() + '/lib/client.js', location.href);
+    await new Promise((resolve, reject) => {
+      script.onload = resolve;
+      script.onerror = () => reject(Error('无法加载 '+id));
+      doc.head.append(script);
+    });
+  }
+  const hub = win.__DSH_WUTHERING_THEME_HUB__;
+  const trigger = doc.querySelector('.dsh-theme-hub__trigger');
+  const panel = doc.querySelector('.dsh-theme-hub__panel');
+  let count = 0;
+  for (const [w,h] of sizes) {
+    frame.width = w;
+    frame.height = h;
+    await new Promise(requestAnimationFrame);
+    for (const [id,part] of Object.entries(themes)) {
+      hub.setActive(id);
+      for (const dark of [false,true]) for (const mode of ['economy','full']) {
+        doc.body.toggleAttribute('data-ds-dark-theme',dark);
+        hub.setPerformance(mode);
+        const assert = (ok,msg) => {
+          if (!ok) throw Error([id,w,h,dark?'深色':'浅色',mode,msg].join(' '));
+        };
+        assert(hub.getActive()===id,'挂载失败');
+        const hud = doc.querySelector('.'+id.split('-').pop()+'-theme__'+part);
+        const rect = hud.getBoundingClientRect();
+        assert(w>=1500 && h>=640 ? rect.height>0 && rect.top>=96 && rect.right<=w-24 : rect.height===0,'装饰牌位置错误');
+        for (const open of [true,false]) {
+          trigger.click();
+          assert(panel.hidden !== open,'主题面板开关失败');
+          if (open) {
+            const p = panel.getBoundingClientRect();
+            const t = trigger.getBoundingClientRect();
+            assert(p.top>=96 && p.left>=0 && p.right<=w && p.height>0 && p.bottom<=h,'面板越界');
+            assert(p.bottom<=t.top || p.top>=t.bottom,'面板挡住入口');
+          }
+          for (const button of doc.querySelectorAll('header button')) {
+            const r = button.getBoundingClientRect();
+            assert(doc.elementFromPoint(r.left+r.width/2,r.top+r.height/2)===button,'按钮命中失败');
+          }
+        }
+        count++;
+      }
+    }
+  }
+  const root = doc.querySelector('.dsh-theme-hub');
+  const send = (type,x,y) => trigger.dispatchEvent(new win.PointerEvent(type,{
+    pointerId:1, isPrimary:true, bubbles:true, clientX:x, clientY:y,
+  }));
+  const start = root.getBoundingClientRect();
+  send('pointerdown',start.left+1,start.top+1);
+  send('pointermove',1920,0);
+  send('pointerup',1920,0);
+  trigger.click(); // consume the click suppressed after dragging
+  for (const [w,h] of [[1920,1080],[390,844],[844,390]]) {
+    frame.width = w;
+    frame.height = h;
+    await new Promise(requestAnimationFrame);
+    win.dispatchEvent(new win.Event('resize'));
+    for (const id of Object.keys(themes)) {
+      hub.setActive(id);
+      trigger.click();
+      const t = root.getBoundingClientRect();
+      const p = panel.getBoundingClientRect();
+      if (t.top<96 || t.right>w || p.top<t.bottom || p.bottom>h || p.left<0 || p.right>w || panel.hidden) {
+        throw Error([id,w,h,'拖动后越界'].join(' '));
+      }
+      trigger.click();
+      count++;
+    }
+  }
+  hub.setActive('official');
+  output.textContent = count + ' 组通过。下方可手动切换主题。';
+}
+checkLayout().catch(error => { output.textContent = '失败 · ' + error.message; });
+</script>
+</html>

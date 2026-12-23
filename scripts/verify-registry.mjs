@@ -37,10 +37,35 @@ for (const theme of registry.themes) {
   packages.add(theme.package);
   bodyAttrs.add(theme.bodyAttr);
 
-  const [packageJson, skin] = await Promise.all([
+  const [packageJson, skin, css, client] = await Promise.all([
     readFile(join(repoRoot, theme.path, 'package.json'), 'utf8').then(JSON.parse),
     readFile(join(repoRoot, theme.path, 'skin.json'), 'utf8').then(JSON.parse),
+    readFile(join(repoRoot, theme.path, 'src/client/theme.css'), 'utf8'),
+    readFile(join(repoRoot, theme.path, 'lib/client.js'), 'utf8'),
   ]);
+  // Every package can be the first plugin loaded and supply the shared hub.
+  const normalize = text => text.replaceAll('\r\n', '\n');
+  const embeddedCss = client.match(/const \w+_THEME_CSS = (".*");/)?.[1];
+  assert.ok(embeddedCss && normalize(client).includes(normalize(hubRuntime))
+    && normalize(JSON.parse(embeddedCss)) === normalize(css), `${theme.id}: stale client bundle`);
+  const status = css.match(/[^{}]+\{[^{}]*display: var\(--dsh-theme-status-display, (?:flex|grid)\);[^{}]*\}/g) ?? [];
+  assert.equal(status.length, 1, `${theme.id}: expected a responsive status card`);
+  assert.match(status[0], /top: var\(--dsh-theme-safe-top, 96px\);/);
+  assert.match(status[0], /right: 24px;/);
+  const selector = status[0].split('{')[0].trim();
+  for (const [, selectors, rules] of css.matchAll(/([^{}]+)\{([^{}]+)\}/g)) {
+    if (selectors.trim().endsWith(selector) && !rules.includes('--dsh-theme-status-display')) {
+      assert.doesNotMatch(rules, /(?:^|;)\s*(top|right|inset|display):/, `${theme.id}: status position override`);
+    }
+    if (selectors.trim().endsWith('.dsh-theme-hub__panel')) {
+      assert.doesNotMatch(rules, /(?:^|;)\s*(position|top|bottom|inset|max-height):/, `${theme.id}: panel layout override`);
+    }
+    if (selectors.trim().endsWith('.dsh-theme-hub__trigger')) {
+      for (const [, height] of rules.matchAll(/(?:^|;)\s*height:\s*(\d+)px/g)) {
+        assert.ok(Number(height) <= 58, `${theme.id}: adjust the panel's clearance for this trigger`);
+      }
+    }
+  }
   assert.equal(packageJson.name, theme.package);
   assert.equal(skin.id, theme.id);
   assert.equal(skin.name, theme.name);
