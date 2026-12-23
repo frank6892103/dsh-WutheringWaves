@@ -135,7 +135,8 @@ body[data-ds-dark-theme] .zhangbeihai-theme__wash {
 .zhangbeihai-theme__portrait-frame {
   position: fixed;
   z-index: 4;
-  top: 88px;
+  top: var(--dsh-theme-safe-top, 96px);
+  clip-path: inset(0 -100% -100% -100%);
   right: -28px;
   bottom: 8px;
   width: clamp(420px, 34vw, 610px);
@@ -278,11 +279,11 @@ body[data-ds-dark-theme] .zhangbeihai-theme__portrait {
 }
 
 .zhangbeihai-theme__trisolaris {
+  top: var(--dsh-theme-safe-top, 96px);
+  right: 24px;
+  display: var(--dsh-theme-status-display, grid);
   position: fixed;
   z-index: 5;
-  top: 7px;
-  right: 148px;
-  display: grid;
   grid-template-columns: 78px 1fr;
   align-items: center;
   width: var(--beihai-rail-width);
@@ -810,9 +811,29 @@ body[data-ds-dark-theme] .zhangbeihai-theme__dossier {
 }
 
 /* The theme switcher forms the second, lower right HUD and shares the dossier rail. */
+/* The dossier shares the selector rail and moves with it. */
+body[data-dsh-skin-zhangbeihai] .dsh-theme-hub > .zhangbeihai-theme__dossier {
+  position: absolute;
+  top: auto;
+  right: 0;
+  bottom: calc(100% + 8px);
+  left: auto;
+  width: 100%;
+  transform: none;
+}
+
+body[data-dsh-skin-zhangbeihai] .dsh-theme-hub--panel-below > .zhangbeihai-theme__dossier {
+  top: calc(100% + 8px);
+  bottom: auto;
+}
+
+body[data-dsh-skin-zhangbeihai] .dsh-theme-hub--open > .zhangbeihai-theme__dossier {
+  visibility: hidden;
+}
+
 body[data-dsh-skin-zhangbeihai] .dsh-theme-hub {
   right: 18px;
-  bottom: 22px;
+  --dsh-hub-bottom: 22px;
 }
 
 body[data-dsh-skin-zhangbeihai] .dsh-theme-hub__trigger {
@@ -894,34 +915,6 @@ body[data-dsh-skin-zhangbeihai] .dsh-theme-hub__trigger-label {
   text-overflow: ellipsis;
   white-space: nowrap;
   transform: translateY(4px);
-}
-
-body[data-dsh-skin-zhangbeihai] .dsh-theme-hub__panel {
-  position: fixed;
-  top: 12px;
-  right: 18px;
-  bottom: auto;
-  max-height: calc(100vh - 24px);
-}
-
-/* The dossier shares the selector rail and moves with it. */
-body[data-dsh-skin-zhangbeihai] .dsh-theme-hub > .zhangbeihai-theme__dossier {
-  position: absolute;
-  top: auto;
-  right: 0;
-  bottom: calc(100% + 8px);
-  left: auto;
-  width: 100%;
-  transform: none;
-}
-
-body[data-dsh-skin-zhangbeihai] .dsh-theme-hub--panel-below > .zhangbeihai-theme__dossier {
-  top: calc(100% + 8px);
-  bottom: auto;
-}
-
-body[data-dsh-skin-zhangbeihai] .dsh-theme-hub--open > .zhangbeihai-theme__dossier {
-  visibility: hidden;
 }
 
 .zhangbeihai-theme__bearing {
@@ -1190,22 +1183,24 @@ html[data-dsh-wuthering-performance='full'] body[data-dsh-skin-zhangbeihai] .dsh
 
 @media (min-width: 1500px) {
   .zhangbeihai-theme__portrait-frame { right: -8px; }
-  .zhangbeihai-theme__trisolaris { top: 82px; right: 24px; }
-  body[data-dsh-skin-zhangbeihai] .dsh-theme-hub { right: 24px; bottom: 22px; }
+  body[data-dsh-skin-zhangbeihai] .dsh-theme-hub { right: 24px; --dsh-hub-bottom: 22px; }
 }
 
 @media (max-width: 1099px) {
   .zhangbeihai-theme__portrait-frame { right: -92px; width: 470px; opacity: .84; }
-  .zhangbeihai-theme__trisolaris { right: 132px; top: 7px; width: min(282px, calc(100vw - 350px)); }
-  body[data-dsh-skin-zhangbeihai] .dsh-theme-hub { right: 14px; bottom: 142px; }
+  body[data-dsh-skin-zhangbeihai] .dsh-theme-hub { right: 14px; --dsh-hub-bottom: 142px; }
   body[data-dsh-skin-zhangbeihai] .dsh-theme-hub__trigger { width: 282px; min-width: 282px; }
 }
 
 @media (max-width: 900px) {
   .zhangbeihai-theme__artwork { object-position: 38% center; }
   .zhangbeihai-theme__portrait-frame { right: -126px; width: 440px; opacity: .76; }
-  .zhangbeihai-theme__trisolaris { right: 132px; width: min(242px, calc(100vw - 350px)); opacity: .9; }
   .zhangbeihai-theme__bearing { left: 24px; }
+}
+
+@media (max-height: 520px) {
+  .zhangbeihai-theme__brand,
+  .zhangbeihai-theme__dossier { display: none; }
 }
 
 @media (max-width: 560px) {
@@ -1219,12 +1214,11 @@ html[data-dsh-wuthering-performance='full'] body[data-dsh-skin-zhangbeihai] .dsh
   .zhangbeihai-theme__bearing { display: none; }
   .zhangbeihai-theme__portrait-frame { top: 104px; right: -45%; bottom: auto; width: 360px; height: min(62vh, 460px); opacity: .56; }
   .zhangbeihai-theme__course { left: 14%; width: 92vw; }
-  body[data-dsh-skin-zhangbeihai] .dsh-theme-hub { right: 10px; bottom: 132px; }
+  body[data-dsh-skin-zhangbeihai] .dsh-theme-hub { right: 10px; --dsh-hub-bottom: 132px; }
   body[data-dsh-skin-zhangbeihai] .dsh-theme-hub__trigger { grid-template-columns: 1fr; width: 52px; min-width: 52px; height: 52px; padding: 0; }
   body[data-dsh-skin-zhangbeihai] .dsh-theme-hub__trigger::before { display: none; }
   body[data-dsh-skin-zhangbeihai] .dsh-theme-hub__trigger-mark { margin: auto; }
   body[data-dsh-skin-zhangbeihai] .dsh-theme-hub__trigger-label { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
-  body[data-dsh-skin-zhangbeihai] .dsh-theme-hub__panel { top: 10px; right: 10px; max-height: calc(100vh - 20px); }
 }
 
 @media (prefers-reduced-motion: reduce) {

@@ -8,7 +8,7 @@ DeepSeek Harness Web GUI 的可切换客户端皮肤包。
 
 - 以深海幻梦、水母、潮汐焦散和紫蓝荧光为主要意象。
 - 坎特蕾拉透明角色图作为右侧视觉锚点，CSS 绘制水母、气泡、潮流、折射环与家族纹章。
-- 右上角梦境声呐与右下角潮汐记忆 HUD 形成完整信息框架，并主动避让主题切换按钮。
+- 梦境声呐在宽屏会话工具栏下方显示，窗口变窄或变矮时自动收起。右下角保留潮汐记忆 HUD。
 - DSH 会话区采用分层半透明深海玻璃，叠加低频焦散、流光、星芒和波形动效。
 - 适配 DSH 明暗模式、窄屏和 `prefers-reduced-motion`。
 - 运行时仅从插件本地路由加载 WebP，不请求外部 CDN。
@@ -42,7 +42,7 @@ npm install https://github.com/frank6892103/dsh-WutheringWaves/releases/download
 本地 `.tgz`（下载 Release 或执行 `pnpm run themes:release`）：
 
 ```powershell
-dsh plugin --profile web add ./dsh-external-dsh-client-ui-skin-wuthering-cantarella-0.3.2.tgz
+dsh plugin --profile web add ./dsh-external-dsh-client-ui-skin-wuthering-cantarella-0.3.3.tgz
 dsh --profile web --dump-config
 dsh web
 ```

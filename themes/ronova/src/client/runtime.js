@@ -53,18 +53,38 @@ function mountRonovaTheme() {
 
   const eclipse = document.createElement('div');
   eclipse.className = 'ronova-theme__eclipse';
-  eclipse.append(document.createElement('i'), document.createElement('i'), document.createElement('i'));
+  appendIndexedChildren(eclipse, fullEffects ? 2 : 0, '--ring-index');
   scene.append(eclipse);
 
   const judgmentGate = document.createElement('div');
   judgmentGate.className = 'ronova-theme__judgment-gate';
-  judgmentGate.append(document.createElement('i'), document.createElement('i'));
+  appendIndexedChildren(judgmentGate, fullEffects ? 2 : 0, '--gate-index');
   scene.append(judgmentGate);
 
   const leyLines = document.createElement('div');
   leyLines.className = 'ronova-theme__ley-lines';
-  appendIndexedChildren(leyLines, fullEffects ? 7 : 3, '--line-index');
+  appendIndexedChildren(leyLines, fullEffects ? 5 : 1, '--line-index');
   scene.append(leyLines);
+
+  if (fullEffects) {
+    const dialogField = document.createElement('div');
+    dialogField.className = 'ronova-theme__dialog-field';
+
+    const dialogRibbons = document.createElement('span');
+    dialogRibbons.className = 'ronova-theme__dialog-ribbons';
+    appendIndexedChildren(dialogRibbons, 5, '--dialog-ribbon-index');
+
+    const dialogRipples = document.createElement('span');
+    dialogRipples.className = 'ronova-theme__dialog-ripples';
+    appendIndexedChildren(dialogRipples, 4, '--dialog-ripple-index');
+
+    const dialogMotes = document.createElement('span');
+    dialogMotes.className = 'ronova-theme__dialog-motes';
+    appendIndexedChildren(dialogMotes, 18, '--dialog-mote-index');
+
+    dialogField.append(dialogRibbons, dialogRipples, dialogMotes);
+    scene.append(dialogField);
+  }
 
   const portraitStage = document.createElement('div');
   portraitStage.className = 'ronova-theme__portrait-stage';
@@ -74,7 +94,7 @@ function mountRonovaTheme() {
 
   const decreeOrbit = document.createElement('span');
   decreeOrbit.className = 'ronova-theme__decree-orbit';
-  decreeOrbit.append(document.createElement('i'), document.createElement('i'), document.createElement('i'));
+  appendIndexedChildren(decreeOrbit, fullEffects ? 2 : 0, '--orbit-index');
 
   const character = document.createElement('img');
   character.className = 'ronova-theme__character';
@@ -87,31 +107,33 @@ function mountRonovaTheme() {
   deathMark.className = 'ronova-theme__death-mark';
   deathMark.append(document.createElement('i'));
 
-  const eyeSigils = document.createElement('span');
-  eyeSigils.className = 'ronova-theme__eye-sigils';
-  appendIndexedChildren(eyeSigils, fullEffects ? 6 : 3, '--sigil-index');
+  portraitStage.append(aura, decreeOrbit, character, deathMark);
+  if (fullEffects) {
+    const eyeSigils = document.createElement('span');
+    eyeSigils.className = 'ronova-theme__eye-sigils';
+    appendIndexedChildren(eyeSigils, 4, '--sigil-index');
 
-  const soulThreads = document.createElement('span');
-  soulThreads.className = 'ronova-theme__soul-threads';
-  appendIndexedChildren(soulThreads, fullEffects ? 8 : 3, '--thread-index');
-
-  portraitStage.append(aura, decreeOrbit, character, deathMark, eyeSigils, soulThreads);
+    const soulThreads = document.createElement('span');
+    soulThreads.className = 'ronova-theme__soul-threads';
+    appendIndexedChildren(soulThreads, 4, '--thread-index');
+    portraitStage.append(eyeSigils, soulThreads);
+  }
   scene.append(portraitStage);
 
-  const plumeField = document.createElement('div');
-  plumeField.className = 'ronova-theme__plume-field';
-  appendIndexedChildren(plumeField, fullEffects ? 14 : 5, '--plume-index');
-  scene.append(plumeField);
-
   if (fullEffects) {
+    const plumeField = document.createElement('div');
+    plumeField.className = 'ronova-theme__plume-field';
+    appendIndexedChildren(plumeField, 8, '--plume-index');
+    scene.append(plumeField);
+
     const soulMotes = document.createElement('div');
     soulMotes.className = 'ronova-theme__soul-motes';
-    appendIndexedChildren(soulMotes, 18, '--mote-index');
+    appendIndexedChildren(soulMotes, 10, '--mote-index');
     scene.append(soulMotes);
 
     const edictLattice = document.createElement('div');
     edictLattice.className = 'ronova-theme__edict-lattice';
-    appendIndexedChildren(edictLattice, 4, '--arc-index');
+    appendIndexedChildren(edictLattice, 2, '--arc-index');
     scene.append(edictLattice);
   }
 
@@ -119,7 +141,7 @@ function mountRonovaTheme() {
   if (fullEffects) {
     foreground = createRonovaOwnedElement('div', 'ronova-theme__foreground');
     foreground.setAttribute('aria-hidden', 'true');
-    appendIndexedChildren(foreground, 6, '--rift-index');
+    appendIndexedChildren(foreground, 7, '--rift-index');
   }
 
   const brand = createRonovaOwnedElement('div', 'ronova-theme__brand');
@@ -146,7 +168,7 @@ function mountRonovaTheme() {
   hudCopy.append(hudLabel, hudValue, hudMeta);
   const hudSignal = document.createElement('div');
   hudSignal.className = 'ronova-theme__hud-signal';
-  appendIndexedChildren(hudSignal, 6, '--signal-index');
+  appendIndexedChildren(hudSignal, fullEffects ? 5 : 2, '--signal-index');
   hud.append(hudMark, hudCopy, hudSignal);
 
   const edictHud = createRonovaOwnedElement('div', 'ronova-theme__edict-hud');

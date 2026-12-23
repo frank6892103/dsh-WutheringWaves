@@ -4,8 +4,11 @@ import { resolve } from 'node:path';
 import vm from 'node:vm';
 
 const runtime = await readFile(resolve(import.meta.dirname, '..', 'shared', 'theme-hub-runtime.js'), 'utf8');
-assert.match(runtime, /\.dsh-theme-hub \{[^}]*bottom: 60px;/, 'desktop selector should clear bottom HUD decorations');
-assert.match(runtime, /@media \(max-width: 900px\)[^{]*\{[^}]*\.dsh-theme-hub \{[^}]*bottom: 18px;/, 'compact layouts should recover vertical space');
+assert.match(runtime, /--dsh-hub-bottom: 60px;/, 'desktop selector should clear bottom HUD decorations');
+assert.match(runtime, /@media \(max-width: 900px\)[^{]*\{[^}]*--dsh-hub-bottom: 18px;/);
+assert.match(runtime, /--dsh-theme-safe-top: calc\(96px \+ env\(safe-area-inset-top, 0px\)\)/);
+assert.match(runtime, /@media \(width < 1500px\), \(height < 640px\)\s*\{\s*body \{ --dsh-theme-status-display: none;/);
+assert.match(runtime, /\.dsh-theme-hub__panel \{[^}]*bottom: calc\(100% \+ 10px\)[^}]*100dvh - var\(--dsh-theme-safe-top\) - var\(--dsh-hub-offset\) - 68px[^}]*overflow: auto/);
 const stored = new Map();
 const errors = [];
 class FakeCustomEvent {
@@ -364,11 +367,12 @@ positionRoot.dispatch('pointerdown', pointer('pointerdown', positionTrigger, 400
 positionDocument.dispatch('pointermove', pointer('pointermove', positionTrigger, 80, -198));
 positionDocument.dispatch('pointerup', pointer('pointerup', positionTrigger, 80, -198));
 assert.equal(positionRoot.style.left, '800px');
-assert.equal(positionRoot.style.top, '20px');
+assert.equal(positionRoot.style['--dsh-theme-hub-panel-max'], '564px', 'downward panel ends above the bottom margin');
+assert.equal(positionRoot.style.top, '96px');
 assert.equal(positionRoot.style.right, 'auto');
 assert.equal(positionRoot.style.bottom, 'auto');
 assert.equal(positionHub.getPosition().left, 800);
-assert.equal(positionHub.getPosition().top, 20);
+assert.equal(positionHub.getPosition().top, 96);
 assert.ok(positionRoot.className.includes('dsh-theme-hub--panel-below'), 'a high position opens the panel downward');
 assert.ok(!positionRoot.className.includes('dsh-theme-hub--panel-start'));
 positionTrigger.dispatch('click', pointer('click', positionTrigger, 80, -198));
@@ -379,13 +383,14 @@ positionWindow.innerWidth = 400;
 positionWindow.innerHeight = 300;
 positionWindow.listeners.resize();
 assert.equal(positionHub.getPosition().left, 250, 'resize keeps the selector inside the viewport');
-assert.equal(positionHub.getPosition().top, 20);
+assert.equal(positionHub.getPosition().top, 96);
 
+assert.equal(positionRoot.style['--dsh-theme-hub-panel-max'], '144px', 'short windows scroll within the remaining height');
 positionRoot.dispatch('pointerdown', pointer('pointerdown', positionOption, 20, 20));
 positionDocument.dispatch('pointermove', pointer('pointermove', positionOption, 300, 300));
 positionDocument.dispatch('pointerup', pointer('pointerup', positionOption, 300, 300));
 assert.equal(positionHub.getPosition().left, 250, 'theme rows stay clickable and do not drag');
-assert.equal(positionHub.getPosition().top, 20);
+assert.equal(positionHub.getPosition().top, 96);
 
 release(positionTrigger, 10, 10);
 assert.equal(positionPanel.hidden, false);
@@ -398,6 +403,9 @@ positionTrigger.dispatch('click', pointer('click', positionTrigger, 10, 10));
 assert.equal(positionPanel.hidden, true, 'dragging the header does not swallow the next trigger click');
 
 unregisterPositionTheme();
+// A pre-upgrade drag may have placed the selector inside the toolbar.
+positionStored.set(positionHub.positionStorageKey, JSON.stringify({ left: 8, top: 20 }));
+positionWindow.getComputedStyle = () => ({ scrollMarginTop: '119px' });
 positionWindow.innerWidth = 1280;
 positionWindow.innerHeight = 720;
 vm.runInContext('globalThis.__restoredHub = getWutheringThemeHub();', positionContext);
@@ -405,7 +413,7 @@ const restoredHub = positionContext.__restoredHub;
 restoredHub.register({ id: 'position-theme', name: 'Position', mount: () => () => {} });
 const restoredRoot = positionBody.children.find((node) => String(node.className).includes('dsh-theme-hub'));
 assert.equal(restoredRoot.style.left, '8px');
-assert.equal(restoredRoot.style.top, '20px');
+assert.equal(restoredRoot.style.top, '119px', 'old position respects toolbar and device inset');
 assert.equal(restoredHub.getPosition().left, 8, 'the dragged position is restored on the next page');
-assert.equal(restoredHub.getPosition().top, 20);
+assert.equal(restoredHub.getPosition().top, 119);
 console.log('Verified theme hub: drag, clamp, panel anchor, position restore');

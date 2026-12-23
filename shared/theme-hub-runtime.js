@@ -125,6 +125,11 @@ function createWutheringThemeHub() {
     };
   }
 
+  // Resolve the same CSS length as the status cards, including the device inset.
+  function toolbarBottom() {
+    return Number.parseFloat(window.getComputedStyle?.(root)?.scrollMarginTop) || 96;
+  }
+
   function clampHubPosition(left, top) {
     const { width, height } = viewportBox();
     const size = hubSize();
@@ -133,7 +138,7 @@ function createWutheringThemeHub() {
     const maxTop = Math.max(HUB_VIEWPORT_MARGIN, height - size.height - HUB_VIEWPORT_MARGIN);
     return {
       left: Math.min(Math.max(HUB_VIEWPORT_MARGIN, left), maxLeft),
-      top: Math.min(Math.max(HUB_VIEWPORT_MARGIN, top), maxTop),
+      top: Math.min(Math.max(toolbarBottom(), top), maxTop),
     };
   }
 
@@ -142,8 +147,8 @@ function createWutheringThemeHub() {
     const rect = root.getBoundingClientRect?.();
     const { width, height } = viewportBox();
     if (!rect || !width || !height) return;
-    const panelWidth = Math.min(380, Math.max(0, width - 24));
-    const spaceAbove = Math.max(0, rect.top - HUB_VIEWPORT_MARGIN);
+    const panelWidth = Math.min(380, Math.max(0, width - 32));
+    const spaceAbove = Math.max(0, rect.top - toolbarBottom());
     const spaceBelow = Math.max(0, height - rect.bottom - HUB_VIEWPORT_MARGIN);
     const spaceLeft = Math.max(0, rect.right - HUB_VIEWPORT_MARGIN);
     const spaceRight = Math.max(0, width - rect.left - HUB_VIEWPORT_MARGIN);
@@ -151,8 +156,12 @@ function createWutheringThemeHub() {
     const placeStart = spaceLeft < panelWidth && spaceRight > spaceLeft;
     root.classList.toggle('dsh-theme-hub--panel-below', placeBelow);
     root.classList.toggle('dsh-theme-hub--panel-start', placeStart);
-    const room = Math.max(140, (placeBelow ? spaceBelow : spaceAbove) - 10);
-    root.style.setProperty('--dsh-theme-hub-panel-max', `${Math.min(580, room)}px`);
+    // A centered trigger on a narrow screen may have too little space on both sides.
+    const origin = placeStart ? rect.left : rect.right - panelWidth;
+    const panelLeft = Math.max(HUB_VIEWPORT_MARGIN, Math.min(origin, width - panelWidth - HUB_VIEWPORT_MARGIN));
+    root.style.setProperty('--dsh-theme-hub-panel-shift', (panelLeft - origin) + 'px');
+    const room = Math.max(0, (placeBelow ? spaceBelow : spaceAbove) - 10);
+    root.style.setProperty('--dsh-theme-hub-panel-max', `${Math.min(626, room)}px`);
   }
 
   function applyHubPosition(position, persist = false) {
@@ -341,6 +350,8 @@ function createWutheringThemeHub() {
         )),
     );
     if (open) hydratePreviews();
+    // Themes can change the trigger size without a window resize.
+    onViewportResize();
   }
 
   function installUi() {
@@ -352,13 +363,22 @@ function createWutheringThemeHub() {
     style = document.createElement('style');
     style.setAttribute(WUTHERING_HUB_OWNER_ATTR, 'true');
     style.textContent = `
-      .dsh-theme-hub { position: fixed; right: 18px; bottom: 60px; z-index: 2147483000; color: #eef7ff; font-family: Inter, "Microsoft YaHei", system-ui, sans-serif; }
+      /* Reserve both rows of the session toolbar, independent of icon count. */
+      body { --dsh-theme-safe-top: calc(96px + env(safe-area-inset-top, 0px)); }
+      @media (width < 1500px), (height < 640px) {
+        body { --dsh-theme-status-display: none; }
+      }
+      .dsh-theme-hub { position: fixed; scroll-margin-top: var(--dsh-theme-safe-top); right: 18px; --dsh-hub-bottom: 60px; --dsh-hub-offset: var(--dsh-hub-bottom); bottom: var(--dsh-hub-offset); z-index: 2147483000; color: #eef7ff; font-family: Inter, "Microsoft YaHei", system-ui, sans-serif; }
       .dsh-theme-hub, .dsh-theme-hub * { box-sizing: border-box; }
       .dsh-theme-hub__trigger { min-width: 142px; height: 42px; display: flex; align-items: center; justify-content: center; gap: 8px; padding: 0 15px; border: 1px solid rgba(175, 217, 255, .3); border-radius: 999px; color: #f7fbff; background: linear-gradient(135deg, rgba(19, 29, 52, .94), rgba(40, 28, 69, .92)); box-shadow: 0 12px 36px rgba(4, 8, 24, .34), inset 0 1px rgba(255,255,255,.12); font: 600 12px/1 inherit; letter-spacing: .02em; cursor: grab; touch-action: none; backdrop-filter: blur(18px) saturate(1.25); }
       .dsh-theme-hub__trigger:hover { border-color: rgba(195, 229, 255, .62); transform: translateY(-1px); }
       .dsh-theme-hub__trigger-mark { width: 15px; height: 15px; border: 1px solid #aadaff; border-radius: 50% 46% 52% 45%; box-shadow: 0 0 12px rgba(124, 213, 255, .72); transform: rotate(28deg); }
-      .dsh-theme-hub__panel { position: absolute; right: 0; bottom: 52px; width: min(380px, calc(100vw - 24px)); max-height: min(580px, var(--dsh-theme-hub-panel-max, calc(100vh - 134px))); overflow: auto; padding: 16px; border: 1px solid rgba(178, 213, 255, .24); border-radius: 22px; background: linear-gradient(145deg, rgba(9, 16, 35, .97), rgba(29, 20, 54, .96)); box-shadow: 0 24px 80px rgba(0, 0, 18, .5), inset 0 1px rgba(255,255,255,.1); backdrop-filter: blur(24px) saturate(1.25); }
-      .dsh-theme-hub--panel-below .dsh-theme-hub__panel { top: 52px; bottom: auto; }
+      .dsh-theme-hub__panel { position: absolute; right: 0; bottom: calc(100% + 10px);
+        width: min(380px, calc(100vw - 32px));
+        translate: var(--dsh-theme-hub-panel-shift, 0px) 0;
+        max-height: var(--dsh-theme-hub-panel-max, calc(100dvh - var(--dsh-theme-safe-top) - var(--dsh-hub-offset) - 68px));
+        overscroll-behavior: contain; overflow: auto; padding: 16px; border: 1px solid rgba(178, 213, 255, .24); border-radius: 22px; background: linear-gradient(145deg, rgba(9, 16, 35, .97), rgba(29, 20, 54, .96)); box-shadow: 0 24px 80px rgba(0, 0, 18, .5), inset 0 1px rgba(255,255,255,.1); backdrop-filter: blur(24px) saturate(1.25); }
+      .dsh-theme-hub--panel-below .dsh-theme-hub__panel { top: calc(100% + 10px); bottom: auto; }
       .dsh-theme-hub--panel-start .dsh-theme-hub__panel { left: 0; right: auto; }
       .dsh-theme-hub__grip { display: block; width: 36px; height: 4px; margin: 0 auto 10px; border-radius: 999px; background: rgba(217, 232, 248, .38); cursor: grab; touch-action: none; }
       .dsh-theme-hub__heading, .dsh-theme-hub__subheading { cursor: grab; touch-action: none; user-select: none; }
@@ -380,8 +400,11 @@ function createWutheringThemeHub() {
       .dsh-theme-hub__copy small { display: -webkit-box; overflow: hidden; color: rgba(217, 232, 248, .62); font: 400 11px/1.45 inherit; -webkit-box-orient: vertical; -webkit-line-clamp: 2; }
       .dsh-theme-hub__check { color: var(--dsh-theme-option-accent); font-size: 17px; text-align: center; text-shadow: 0 0 12px var(--dsh-theme-option-accent); }
       .dsh-theme-hub__live { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); clip-path: inset(50%); white-space: nowrap; }
-      @media (max-width: 900px) { .dsh-theme-hub { right: 14px; bottom: 18px; } }
-      @media (max-width: 640px) { .dsh-theme-hub { right: 10px; bottom: 10px; } .dsh-theme-hub__trigger { min-width: 42px; width: 42px; padding: 0; } .dsh-theme-hub__trigger-label { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); } .dsh-theme-hub__panel { bottom: 50px; } }
+      @media (max-width: 900px) { .dsh-theme-hub { right: 14px; --dsh-hub-bottom: 18px; } }
+      @media (max-width: 640px) { .dsh-theme-hub { right: 10px; --dsh-hub-bottom: 10px; } .dsh-theme-hub__trigger { min-width: 42px; width: 42px; padding: 0; } .dsh-theme-hub__trigger-label { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); } }
+      @media (max-height: 520px) {
+        .dsh-theme-hub { --dsh-hub-offset: 10px; }
+      }
       @media (prefers-reduced-motion: no-preference) { .dsh-theme-hub__trigger, .dsh-theme-hub__option { transition: transform .18s ease, border-color .18s ease, background .18s ease; } .dsh-theme-hub--open .dsh-theme-hub__panel { animation: dsh-theme-hub-enter .18s ease-out both; } @keyframes dsh-theme-hub-enter { from { opacity: 0; transform: translateY(8px) scale(.985); } } }
       html[${WUTHERING_PERFORMANCE_ATTR}="economy"] .dsh-theme-hub__trigger, html[${WUTHERING_PERFORMANCE_ATTR}="economy"] .dsh-theme-hub__panel { backdrop-filter: none; }
       html[${WUTHERING_PERFORMANCE_ATTR}="economy"] .dsh-theme-hub__trigger, html[${WUTHERING_PERFORMANCE_ATTR}="economy"] .dsh-theme-hub__option, html[${WUTHERING_PERFORMANCE_ATTR}="economy"] .dsh-theme-hub__panel { animation: none; transition: none; }
